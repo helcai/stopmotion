@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>again, again!!</title>
-<meta name="claude:search" content="A tool that turns 2 to 10 photos into a short looping stop-motion video. Pick the number of frames, add photos, line them up, choose optional top and bottom text, set the speed and format, undo or redo any change, then download an MP4 for Instagram. White page in a light serif with a chunky black logo, a black-framed preview and checkerboard squares for empty frames. Also: burst reel maker, photo flipbook, GIF-style recap template.">
+<meta name="claude:search" content="A tool that turns 2 to 10 photos into a short looping stop-motion video. Pick the number of frames, add photos, line them up, choose optional top and bottom text, set the speed and format, undo or redo any change, then download an MP4 for Instagram. White page in a light serif with a chunky black logo, a large preview, and checkerboard squares for empty frames. Also: burst reel maker, photo flipbook, GIF-style recap template.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@700&family=Great+Vibes&family=IBM+Plex+Mono:ital,wght@0,400;1,400&family=Instrument+Sans:ital,wght@0,400;0,500;1,500&family=Noto+Serif:ital,wght@0,300;0,400;0,700;1,300;1,400&display=swap">
 <style>
 /* one white look in every theme, as in the design
@@ -35,7 +35,10 @@ h1{line-height:0;padding-left:6.3%}
 h1 img{width:min(100%,472px);height:auto}
 .intro{font-size:var(--large);line-height:1.4;padding-top:24px;max-width:570px}
 .intro p+p{margin-top:1.4em;font-style:italic}
-@media(max-width:960px){.wrap{grid-template-columns:minmax(0,1fr)}h1{padding-left:0}h1 img{width:min(86%,400px)}.intro p+p{margin-top:16px}}
+/* two narrower columns: logo centered over the video */
+@media(min-width:961px) and (max-width:1439px){h1{padding-left:0;text-align:center}h1 img{width:min(88%,472px)}}
+/* one column: logo and intro sit in the middle */
+@media(max-width:960px){.wrap{grid-template-columns:minmax(0,1fr)}h1{padding-left:0;text-align:center}h1 img{width:min(86%,400px)}.intro{margin-inline:auto;text-align:center;text-wrap:balance}.intro p+p{margin-top:16px}}
 </style>
 <header class="wrap">
 <h1><img src="logo.svg" width="472" height="211" alt="again, again!!"></h1>
@@ -50,7 +53,7 @@ main{padding-bottom:80px;row-gap:48px}
 .stage{position:sticky;top:24px}
 #inapp{border:1px solid var(--ink);padding:16px;margin-bottom:16px}
 .screen{line-height:0}
-#view,#out{display:block;max-width:100%;max-height:min(68vh,720px);border:8px solid #000;background:#000}
+#view,#out{display:block;max-width:100%;max-height:min(68vh,720px)}
 #view.grab{cursor:grab;touch-action:none}
 .row{display:flex;flex-wrap:wrap;gap:16px;align-items:center}
 .bar{margin-top:16px;justify-content:space-between}
@@ -130,7 +133,12 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:12px;heigh
 input[type=range]::-moz-range-thumb{width:12px;height:24px;background:#000;border:0;border-radius:0}
 input[type=text],select{width:100%;height:var(--tap);padding:0 16px;border:1px solid var(--line);border-radius:0;background:var(--bg)}
 input[type=text]:disabled{opacity:.45}
-input[type=color]{width:64px;height:var(--tap);padding:4px;border:1px solid var(--line);background:var(--bg)}
+/* always a plain square, also where phones would draw their own rounded swatch */
+input[type=color]{appearance:none;-webkit-appearance:none;display:block;width:var(--tap);height:var(--tap);min-width:var(--tap);min-height:var(--tap);padding:4px;border:1px solid var(--line);border-radius:0;background:var(--bg);cursor:pointer}
+input[type=color]::-webkit-color-swatch-wrapper{padding:0}
+input[type=color]::-webkit-color-swatch{border:1px solid var(--line);border-radius:0}
+input[type=color]::-moz-color-swatch{border:1px solid var(--line);border-radius:0}
+.pick{display:flex;gap:8px}.pick input[type=text]{width:112px}
 .line{display:grid;grid-template-columns:6em minmax(0,1fr) auto;gap:16px}
 .line+.line{margin-top:8px}
 .case{display:flex}
@@ -156,7 +164,7 @@ input[type=color]{width:64px;height:var(--tap);padding:4px;border:1px solid var(
   <div class="fonts" id="fonts" role="group" aria-labelledby="fontlabel"></div>
   <input type="file" id="fontfile" accept=".ttf,.otf,.woff,.woff2" hidden>
   <p class="soft" id="fontnote" role="status"></p>
-  <div class="field"><label for="color">colour</label><input type="color" id="color"></div>
+  <div class="field"><label for="color">color</label><div class="pick"><input type="color" id="color"><input type="text" id="hex" maxlength="9" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="color as a hex code" placeholder="#ffffff"></div></div>
   <label class="field">size <input type="range" id="size" min="0.6" max="4" step="0.05"><span class="num"><input type="text" id="sizeO" inputmode="numeric" autocomplete="off" aria-label="text size in percent"><span>%</span></span></label>
   <label class="field">from edge <input type="range" id="edge" min="3" max="25" step="0.5"><span class="num"><input type="text" id="edgeO" inputmode="decimal" autocomplete="off" aria-label="text distance from edge in percent"><span>%</span></span></label>
 </section>
@@ -170,6 +178,18 @@ input[type=color]{width:64px;height:var(--tap);padding:4px;border:1px solid var(
 </section>
 </div>
 </main>
+
+<style>
+dialog{width:min(420px,calc(100vw - 48px));padding:32px;border:1px solid var(--ink);border-radius:0;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:rgb(0 0 0/.45)}
+dialog p{margin:8px 0 24px}
+@media(max-width:480px){dialog{padding:24px}dialog .row{gap:8px}dialog button{flex:1 1 100%}}
+</style>
+<dialog id="sure" aria-labelledby="sureT" aria-describedby="sureD">
+  <h2 id="sureT">reset text and timing?</h2>
+  <p id="sureD">your text, font, color, timing, and format will go back to how they started. your photos stay.</p>
+  <div class="row"><button id="keep" autofocus>cancel</button><button id="wipe" class="main">reset</button></div>
+</dialog>
 
 <script src="mp4-muxer.js"></script>
 <script>
@@ -260,6 +280,7 @@ function render(){
   for(const k of ['topText','botText','color','size','edge','hold','loops','shape'])if($(k)!==document.activeElement||$(k).type!=='text')$(k).value=s[k];
   $('topText').disabled=!s.topOn;$('botText').disabled=!s.botOn;
   for(const k of ['size','edge','hold','loops'])if($(k+'O')!==document.activeElement)$(k+'O').value=shownAs(k);
+  if($('hex')!==document.activeElement)$('hex').value=s.color;
   $('loopsU').textContent=s.loops===1?'time':'times';
   $('len').textContent=(sequence().length*s.hold*s.loops/FPS).toFixed(1)+' s video';
   $('play').textContent=playing&&sel<0?'pause':'play';
@@ -277,7 +298,7 @@ $('fontfile').onchange=async e=>{
   const f=e.target.files[0];if(!f)return;
   try{const buf=await f.arrayBuffer(),name=f.name.replace(/\.[^.]+$/,'');await useOwn(buf,name);$('fontnote').textContent='';await choose(OWN);
     try{await store('readwrite',o=>o.put({buf,name},'own'))}catch{$('fontnote').textContent='added for now. this browser will not remember it next time.'}}
-  catch{$('fontnote').textContent='that font could not be opened. use a ttf, otf, woff or woff2 file.'}};
+  catch{$('fontnote').textContent='that font could not be opened. use a ttf, otf, woff, or woff2 file.'}};
 async function savedFont(){
   try{const o=await store('readonly',x=>x.get('own'));if(o&&!ownFace)await useOwn(o.buf,o.name)}catch{}
   if(s.font===OWN&&!ownFace)s.font=TEMPLATE.font;
@@ -295,7 +316,7 @@ function commit(){clearTimeout(timer);const n=snap();if(!same(n,current)){past.p
 function later(){clearTimeout(timer);timer=setTimeout(()=>held?later():commit(),700)}
 function baseline(){current=snap();arrows()} /* photos and fonts that load by themselves are not steps */
 function step(from,to){
-  if(busy)return;
+  if(busy||$('sure').open)return;
   drag=null;commit();if(!from.length)return;
   to.push(current);current=from.pop();
   s={...current.s};slots=current.slots.map(copy);isSample=current.isSample;
@@ -303,6 +324,7 @@ function step(from,to){
   save();$('done').hidden=true;$('note').textContent='';loadFont();drawFonts();render();
   for(const k of ['topText','botText'])$(k).value=s[k];
   for(const k of ['size','edge','hold','loops'])$(k+'O').value=shownAs(k);
+  $('hex').value=s.color;
   arrows();
 }
 $('undo').onclick=()=>{step(past,future);if($('undo').disabled)$('redo').focus()};
@@ -319,6 +341,11 @@ for(const k of ['topCaps','topItalic','botCaps','botItalic'])$(k).onclick=()=>{s
 for(const k of ['topOn','botOn'])$(k).onchange=e=>{s[k]=e.target.checked;loadFont();changed()};
 for(const k of ['topText','botText','color'])$(k).oninput=e=>{s[k]=e.target.value;loadFont();changed(true)};
 for(const k of ['size','edge','hold','loops'])$(k).oninput=e=>{s[k]=+e.target.value;changed(true)};
+/* hex codes: with or without the #, three or six digits. anything else goes back to the color in use */
+const fromHex=v=>{const m=/^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(v.trim());return m&&'#'+(m[1].length===3?m[1].replace(/./g,'$&$&'):m[1]).toLowerCase()};
+$('hex').onfocus=()=>$('hex').select();
+$('hex').oninput=()=>{const c=fromHex($('hex').value);if(c){s.color=c;changed(true)}};
+$('hex').onchange=()=>{$('hex').value=s.color};
 /* typed numbers: seconds snap to whole video frames, and all stay within their slider's range */
 const fromTyped={size:n=>Math.round(n)/100,edge:n=>Math.round(n*10)/10,hold:n=>Math.round(n*FPS),loops:n=>Math.round(n)};
 for(const k of ['size','edge','hold','loops']){
@@ -328,7 +355,10 @@ for(const k of ['size','edge','hold','loops']){
   box.onchange=()=>{const n=typed();if(n!==null){s[k]=Math.min(hi,Math.max(lo,n));changed()}box.value=shownAs(k)};
 }
 $('shape').onchange=e=>{const tall=v=>v==='1080x1920';if(tall(e.target.value)&&s.edge<14)s.edge=14;else if(!tall(e.target.value)&&tall(s.shape)&&s.edge===14)s.edge=5;s.shape=e.target.value;changed()};
-$('reset').onclick=()=>{s={...TEMPLATE,count:s.count};loadFont();drawFonts();changed()};
+$('reset').onclick=()=>$('sure').showModal();
+$('keep').onclick=()=>$('sure').close();
+$('sure').onclick=e=>{if(e.target===$('sure')){const b=$('sure').getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)$('sure').close()}}; /* a tap outside cancels */
+$('wipe').onclick=()=>{$('sure').close();s={...TEMPLATE,count:s.count};loadFont();drawFonts();changed()};
 $('play').onclick=()=>{if(sel>=0){sel=-1;playing=true}else playing=!playing;t0=performance.now()-shown*s.hold/FPS*1000;render()};
 $('zoom').oninput=e=>{slots[sel].zoom=+e.target.value;$('done').hidden=true;later()};
 $('zoom').onchange=render;
@@ -426,7 +456,7 @@ $('make').onclick=async()=>{
     if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(blob);
     say(1);
     msg=await download();
-  }catch{msg='this browser could not make the video. try the latest chrome, edge or safari.'}
+  }catch{msg='this browser could not make the video. try the latest chrome, edge, or safari.'}
   busy=false;document.querySelector('.panel').inert=false;render();arrows();$('status').textContent=msg;
 };
 /* hands the finished file straight to the browser. the video itself only appears if that did not work */
