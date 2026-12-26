@@ -191,6 +191,8 @@ dialog p{margin:8px 0 24px}
   <div class="row"><button id="keep" autofocus>cancel</button><button id="wipe" class="main">reset</button></div>
 </dialog>
 
+<!-- counts visits and downloads at helcai.goatcounter.com. it does not send photos, videos, or text -->
+<script data-goatcounter="https://helcai.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 <script src="mp4-muxer.js"></script>
 <script>
 {
@@ -459,6 +461,9 @@ $('make').onclick=async()=>{
   }catch{msg='this browser could not make the video. try the latest chrome, edge, or safari.'}
   busy=false;document.querySelector('.panel').inert=false;render();arrows();$('status').textContent=msg;
 };
+/* one count per finished video, however often its download is repeated. the page works the same if the counter is blocked */
+let counted=null;
+function countDownload(){if(counted===blob)return;counted=blob;try{window.goatcounter?.count?.({path:'video-downloaded',title:'video downloaded',event:true,no_session:true})}catch{}}
 /* hands the finished file straight to the browser. the video itself only appears if that did not work */
 const saver=window.claude?.use?window.claude.use('downloads').catch(()=>null):null;
 /* apps like instagram open links in a browser of their own that cannot save files */
@@ -474,7 +479,7 @@ async function download(){
     if(!d)return instead('downloading is not available here. press and hold, or right-click, the video to save it.');
     if(IOS)$('status').textContent='if a share menu opens, choose save to files.';
     try{await d.save({filename,data:blob})}catch(e){return e?.code==='host_unavailable'?instead('this app cannot save files. open the page in a browser to download.'):instead('not downloaded yet. press try again.',true)}
-  }else{const a=document.createElement('a');a.href=url;a.download=filename;document.body.append(a);a.click();a.remove();
+  }else{const a=document.createElement('a');a.href=url;a.download=filename;document.body.append(a);a.click();a.remove();countDownload();
     if(IOS){ /* safari puts downloads in the files app. the button is there in case its download prompt was missed */
       $('out').hidden=true;$('save').className='';$('save').textContent='download again';$('save').hidden=false;$('done').hidden=false;
       return 'if your '+(/iPhone/.test(navigator.userAgent)?'iphone':'ipad')+' asks, tap download. your video goes to the files app, under downloads.'}
